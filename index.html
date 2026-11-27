@@ -169,7 +169,7 @@
       <span class="badge">🚚 توصيل مجاني فوق 50 ريال</span>
       <span class="badge">📍 الحشيبرية والجمالة</span>
       <span class="badge">💳 تحويل · شبكة · كاش</span>
-      <span class="badge">🕒 <span id="badgeHours">[أوقات الدوام - تُعبأ لاحقاً]</span></span>
+      <span class="badge">🕒 <span id="badgeHours">مفتوحين 24 ساعة</span></span>
     </div>
   </div>
   <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30c120-20 240-20 360 0s240 20 360 0 240-20 360 0 240 20 360 0v30H0z" fill="#f6eddc"/></svg>
@@ -303,7 +303,7 @@
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#f2a541"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>
         <div>
           <div class="lbl">العنوان</div>
-          <p>بقالة ابتسامة الشاطئ، <span class="ph">[الحي والشارع - يُعبأ لاحقاً]</span>، صبيا</p>
+          <p>بقالة ابتسامة الشاطئ، حي الحشيبرية، صبيا</p>
           <p style="margin-top:10px"><a class="wa-link" href="https://maps.app.goo.gl/xUge2H9bAkNqRFKF7" target="_blank" rel="noopener" style="color:var(--sea)">افتح الموقع على الخريطة ←</a></p>
         </div>
       </div>
@@ -357,7 +357,7 @@
     <p>بقالة حيّك في صبيا</p>
     <a class="phone" href="https://wa.me/966505791265" rel="noopener">0505791265</a>
     <p>واتساب الطلبات</p>
-    <p style="margin-top:10px"><span class="ph">[الحي والشارع - يُعبأ لاحقاً]</span>، صبيا</p>
+    <p style="margin-top:10px">حي الحشيبرية، صبيا</p>
     <p style="margin-top:10px"><a class="maplink" href="https://maps.app.goo.gl/xUge2H9bAkNqRFKF7" target="_blank" rel="noopener">موقعنا على الخريطة</a></p>
   </div>
 </footer>
@@ -375,11 +375,14 @@
      يوم مغلق: []
      0=الأحد 1=الاثنين 2=الثلاثاء 3=الأربعاء 4=الخميس 5=الجمعة 6=السبت
      طول ما HOURS = null، الجدول يعرض نص "تُعبأ لاحقاً" وشريط "المحل مغلق" ما يظهر. */
-  var HOURS = null;
+  var FULL = [["00:00","24:00"]];
+  var HOURS = {0:FULL,1:FULL,2:FULL,3:FULL,4:FULL,5:FULL,6:FULL}; // مفتوح 24 ساعة كل الأيام
 
   var DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
   var ORDER = [6,0,1,2,3,4,5]; // يبدأ الجدول من السبت
 
+  function isFull(r){ return r[0] === "00:00" && r[1] === "24:00"; }
+  function fmtRange(r){ return isFull(r) ? "24 ساعة" : fmt(r[0]) + " - " + fmt(r[1]); }
   function fmt(t){
     var p = t.split(":"), h = +p[0], m = p[1];
     if (h === 24 || h === 0) return "12:" + m + " منتصف الليل";
@@ -420,15 +423,16 @@
       var val;
       if (!HOURS) val = '<span class="ph">[أوقات الدوام - تُعبأ لاحقاً]</span>';
       else if (!HOURS[d] || !HOURS[d].length) val = "مغلق";
-      else val = HOURS[d].map(function(r){ return fmt(r[0]) + " - " + fmt(r[1]); }).join("<br>");
+      else val = HOURS[d].map(fmtRange).join("<br>");
       html += '<tr' + (d === todayIdx ? ' class="today"' : '') + '><td>' + DAYS[d] + (d === todayIdx ? ' (اليوم)' : '') + '</td><td>' + val + '</td></tr>';
     });
     tbody.innerHTML = html;
 
     if (HOURS){
       var t = HOURS[todayIdx];
-      document.getElementById("badgeHours").textContent =
-        (t && t.length) ? "اليوم: " + t.map(function(r){ return fmt(r[0]) + " - " + fmt(r[1]); }).join(" و ") : "اليوم: مغلق";
+      var allFull = [0,1,2,3,4,5,6].every(function(d){ return HOURS[d] && HOURS[d].length === 1 && isFull(HOURS[d][0]); });
+      document.getElementById("badgeHours").textContent = allFull ? "مفتوحين 24 ساعة" :
+        (t && t.length) ? "اليوم: " + t.map(fmtRange).join(" و ") : "اليوم: مغلق";
       if (!isOpen()) document.getElementById("closedBar").classList.add("show");
     }
   }
